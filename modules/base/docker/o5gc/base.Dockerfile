@@ -10,7 +10,7 @@ COPY base-packages.${BASE_IMG}.txt /tmp/base.packages.txt
 COPY dpkg-excludes.cfg /etc/dpkg/dpkg.cfg.d/excludes
 COPY apt-get.sh /usr/local/bin
 RUN sed -i 's|http://archive.ubuntu.com|http://de.archive.ubuntu.com|g'       \
-        /etc/apt/sources.list                                                 \
+        $(find /etc/apt -name sources.list -o -name ubuntu.sources)           \
     && apt-get update                                                         \
     && echo 'Acquire::http { Proxy "http://o5gc-build-cacher:40861"; };'      \
         > /etc/apt/apt.conf.d/01proxy                                         \
@@ -19,7 +19,10 @@ RUN sed -i 's|http://archive.ubuntu.com|http://de.archive.ubuntu.com|g'       \
 
 # make /bin/sh symlink to bash instead of dash
 RUN echo "dash dash/sh boolean false" | debconf-set-selections                \
-    && DEBIAN_FRONTEND=noninteractive dpkg-reconfigure dash
+    && DEBIAN_FRONTEND=noninteractive dpkg-reconfigure dash                   \
+    && ([ "$(readlink -f /bin/sh)" == /usr/bin/bash ] ||                      \
+        (dpkg-divert --local --rename --divert /usr/bin/sh.distrib            \
+             --add /usr/bin/sh && ln -s bash /usr/bin/sh))
 # set timezone
 ARG TZ
 ENV TZ=${TZ}
@@ -73,7 +76,7 @@ COPY install-docker.sh /usr/local/bin/
 RUN install-docker.sh --image cli-only
 
 # the host's ~/.ssh is copied in at runtime for remote hosts (docker-remote.sh)
-RUN mkdir -m 0700 /root/.ssh
+RUN install -d -m 0700 /root/.ssh
 
 COPY install-uhd.sh /usr/local/bin/
 

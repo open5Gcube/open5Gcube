@@ -26,9 +26,12 @@ build-cacher-clean:
 	rm -rf $(foreach cache,${CACHES},var/cache/${cache}/*)
 
 O5GC_BASE_IMAGES = jammy
+# only the core images, built on localhost, use these
+O5GC_BASE_LOCAL_IMAGES = noble
 TIMEZONE = $(shell timedatectl show -p Timezone --value)
 docker-build-o5gc-base:
 	$(call docker-build-remotely,${DOCKER_ALL_HOSTS},${O5GC_BASE_IMAGES})
+	$(call docker-build-remotely,localhost,${O5GC_BASE_LOCAL_IMAGES})
 	$(call docker_image_ls,o5gc-base)
 docker-build-o5gc-base-%:
 	$(call parse-stem,$*)
