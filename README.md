@@ -20,6 +20,7 @@ components.
 [![Open5GS](https://img.shields.io/badge/Open5GS-2e86c1?style=flat-square)](https://open5gs.org/)
 [![free5GC](https://img.shields.io/badge/free5GC-2e86c1?style=flat-square)](https://free5gc.org/)
 [![EllaCore](https://img.shields.io/badge/EllaCore-2e86c1?style=flat-square)](https://github.com/ellanetworks/core)
+[![Aether](https://img.shields.io/badge/Aether-2e86c1?style=flat-square)](https://aetherproject.org/)
 [![Kamailio](https://img.shields.io/badge/Kamailio-c0392b?style=flat-square)](https://www.kamailio.org/)
 [![PyHSS](https://img.shields.io/badge/PyHSS-c0392b?style=flat-square)](https://github.com/nickvsnetworking/pyhss)
 [![pySim](https://img.shields.io/badge/pySim-7f8c8d?style=flat-square)](https://gitea.osmocom.org/sim-card/pysim)

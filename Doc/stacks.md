@@ -67,6 +67,7 @@ fully emulated and need no SDR hardware.
 | OAI CN5G | 5G core, see [OpenAirInterface](#oai-core). |
 | free5GC | 5G SA core from [free5GC](https://github.com/free5gc/free5gc); requires the ``gtp5g`` kernel module. |
 | EllaCore | compact 5G core from [Ella Networks](https://github.com/ellanetworks/core). |
+| Aether | 5G core ([SD-Core](https://aetherproject.org/)) with the BESS UPF. |
 
 ## OpenAirInterface
 The [OpenAirInterface](https://openairinterface.org/) (OAI) based Stacks uses Docker images which

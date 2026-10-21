@@ -31,6 +31,7 @@ COLUMNS = {
         ("oai-cn", "OpenAirInterface CN5G", "5G core", PURPLE),
         ("free5gc", "free5GC", "5G core", BLUE),
         ("ellacore", "EllaCore", "5G core", BLUE),
+        ("aether", "Aether SD-Core", "5G core · BESS UPF", BLUE),
     ],
     "IMS": [
         (None, None, None, None),
@@ -66,6 +67,7 @@ STACKS = {
     "ueransim-oai": ["ueransim", "oai-cn"],
     "ueransim-free5gc": ["ueransim", "free5gc"],
     "ueransim-ellacore": ["ueransim", "ellacore", "ellacore-ims"],
+    "ueransim-aether": ["ueransim", "aether"],
 }
 # Stacks which are no project combination
 IGNORED_STACKS = {"ltesniffer"}
@@ -73,7 +75,7 @@ IGNORED_STACKS = {"ltesniffer"}
 W, NODE_W, NODE_H, ROW = 900, 190, 46, 62
 COL_X = [15, 355, 695]
 TOP = 62
-CAPTION_Y = TOP + 6 * ROW + 22
+CAPTION_Y = TOP + max(len(entries) for entries in COLUMNS.values()) * ROW + 22
 SLOT_SECONDS = 2.5  # animated: how long each project is highlighted
 
 DIM = {"node": {"opacity": ".3"}, "line": {"opacity": ".15", "stroke": "var(--edge)", "stroke-width": "2"}}
