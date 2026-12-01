@@ -72,7 +72,7 @@ Ubuntu 22.04 is recommended as base host distribution.
 ### Installation
 #### Required Packages
 ```console
-sudo apt install linux-tools-common net-tools make git-lfs ca-certificates curl gnupg openssh-server python3-virtualenv
+sudo apt install linux-tools-common net-tools make git-lfs ca-certificates curl gnupg openssh-server python3-virtualenv jq
 ```
 #### Clone the Repository
 ```console
