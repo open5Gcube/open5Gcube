@@ -8,8 +8,7 @@ RUN mkdir -p /etc/apt/keyrings                                                \
         > /etc/apt/sources.list.d/nodesource.list                             \
     && apt-get.sh install nodejs nginx
 
-RUN apt-get.sh install kmod mokutil                                           \
-    && npm install --global yarn@1.22.21
+RUN apt-get.sh install kmod mokutil
 
 RUN cached-download.sh https://dl.google.com/go/go1.21.8.linux-amd64.tar.gz   \
     && tar -C /usr/local -zxvf go1.*.tar.gz                                   \
@@ -33,6 +32,7 @@ RUN git clone --branch v${FREE5GC_VERSION} --depth 1 --recurse-submodules     \
     && apt-get.sh purge sudo                                                  \
     && ln -t webconsole/ -s bin/webconsole                                    \
     && sync-cache.sh upload free5gc go-cache-dl go-cache-build npm-cache      \
-    && rm -rf webconsole/frontend/node_modules /root/.yarn
+    && rm -rf webconsole/frontend/node_modules /root/.yarn /root/.cache/node  \
+        /tmp/v8-compile-cache-*
 
 RUN echo ${FREE5GC_VERSION} > /etc/image_version

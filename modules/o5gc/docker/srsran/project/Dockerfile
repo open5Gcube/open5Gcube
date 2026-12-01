@@ -26,11 +26,10 @@ WORKDIR /o5gc/srsRAN_Project
 FROM develop
 
 # Clone and build srsRAN
-RUN git clone https://github.com/srsran/srsRAN_Project .
-
 ARG SRSRAN_VERSION=25_04
 
-RUN if [[ "${SRSRAN_VERSION}" == *_* ]]; then                                 \
+RUN git clone https://github.com/srsran/srsRAN_Project .                      \
+    && if [[ "${SRSRAN_VERSION}" == *_* ]]; then                              \
         SRSRAN_VERSION="release_${SRSRAN_VERSION}";                           \
     fi                                                                        \
     && git checkout ${SRSRAN_VERSION}                                         \

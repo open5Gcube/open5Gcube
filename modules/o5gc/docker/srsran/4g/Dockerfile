@@ -28,6 +28,7 @@ RUN apt-get.sh install                                                        \
     && cmake ..                                                               \
     && make -j $(nproc)                                                       \
     && make install                                                           \
+    && make clean                                                             \
     && ldconfig                                                               \
     && sync-cache.sh upload srsran-4g ccache
 

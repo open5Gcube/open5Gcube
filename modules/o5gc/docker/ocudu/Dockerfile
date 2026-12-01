@@ -26,11 +26,10 @@ WORKDIR /o5gc/ocudu
 FROM develop
 
 # Clone and build OCUDU
-RUN git clone https://gitlab.com/ocudu/ocudu.git .
-
 ARG OCUDU_VERSION=26_04
 
-RUN if [[ "${OCUDU_VERSION}" == *_* ]]; then                                  \
+RUN git clone https://gitlab.com/ocudu/ocudu.git .                            \
+    && if [[ "${OCUDU_VERSION}" == *_* ]]; then                               \
         OCUDU_VERSION="release_${OCUDU_VERSION}";                             \
     fi                                                                        \
     && git checkout ${OCUDU_VERSION}                                          \
