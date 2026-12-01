@@ -41,6 +41,7 @@ services:
       - UHD_IMAGE_LOADER
     volumes:
       - ${BASE}/scripts/docker-remote.sh:/docker-remote.sh:ro
+      - ${BASE}/scripts/perf-wrapper.sh:/perf-wrapper.sh:ro
       - ${BASE}:/tmp/o5gc:ro
       - ${HOME}/.ssh:/mnt/.ssh:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro

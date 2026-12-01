@@ -40,7 +40,7 @@ case "${srv}" in
         envsubst.sh /mnt/srsran/rr_${srv}.conf rr_${srv}.conf
         envsubst.sh /mnt/srsran/rb.conf rb.conf
         envsubst.sh /mnt/srsran/sib.conf sib.conf
-        exec build/srsenb/src/srsenb ${srv}.conf
+        exec /perf-wrapper.sh build/srsenb/src/srsenb ${srv}.conf
         ;;
     epc)
         { set +x; } 2>/dev/null
