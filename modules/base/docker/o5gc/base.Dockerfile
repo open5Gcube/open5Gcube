@@ -8,16 +8,14 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 COPY base-packages.${BASE_IMG}.txt /tmp/base.packages.txt
 COPY dpkg-excludes.cfg /etc/dpkg/dpkg.cfg.d/excludes
+COPY apt-get.sh /usr/local/bin
 RUN sed -i 's|http://archive.ubuntu.com|http://de.archive.ubuntu.com|g'       \
         /etc/apt/sources.list                                                 \
     && apt-get update                                                         \
     && echo 'Acquire::http { Proxy "http://o5gc-build-cacher:40861"; };'      \
         > /etc/apt/apt.conf.d/01proxy                                         \
     && ([ ${USE_BUILD_CACHER} -ne 0 ] || :> /etc/apt/apt.conf.d/01proxy)      \
-    && DEBIAN_FRONTEND=noninteractive                                         \
-       xargs -a /tmp/base.packages.txt                                        \
-           apt-get install --no-install-recommends -y                         \
-    && rm -rf /var/lib/apt/lists/*
+    && xargs -a /tmp/base.packages.txt apt-get.sh install
 
 # make /bin/sh symlink to bash instead of dash
 RUN echo "dash dash/sh boolean false" | debconf-set-selections                \
@@ -51,8 +49,7 @@ RUN echo -e "updatedb\n"                                                      \
         >> ~/.bashrc
 
 # helper scripts
-COPY runWithDelay.sh sync-cache.sh cached-download.sh envsubst.sh             \
-     apt-get.sh  /usr/local/bin/
+COPY runWithDelay.sh sync-cache.sh cached-download.sh envsubst.sh /usr/local/bin/
 RUN sed -i -E "s|^(USE_BUILD_CACHER)=.*|\1=${USE_BUILD_CACHER}|" /usr/local/bin/*.sh
 
 # install recent version of tshark (5G support)
