@@ -43,10 +43,15 @@ def get_module(stack_name):
             return stack['module_name']
     return None
 
-def run_cmd(cmd):
-    cmd = [c for c in cmd if c is not None]
+def env_overrides_path(stack_name) -> Path:
+    return current_app.config["ENV_OVERRIDES_DIR"] / f"env-overrides-{stack_name}.env"
+
+def run_make(target, *args):
+    # The webui runs as root: keep generated env files out of ${BASE}/var/etc,
+    # otherwise they end up owned by root on the host.
+    cmd = ["make", target, "ENV_DIR=/tmp"] + [a for a in args if a is not None]
     result = subprocess.run(cmd, cwd=current_app.config["BASE_DIR"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    return ('$ ' + ' '.join(cmd) + '\n' + result.stdout.decode('utf-8'), result.returncode)
+    return ('$ ' + ' '.join(cmd) + '\n' + result.stdout.decode('utf-8', 'replace'), result.returncode)
 
 @bp.post('/stack/<string:stack_name>')
 def start_stack(stack_name: str):
@@ -89,7 +94,7 @@ def start_stack(stack_name: str):
         return str(e), HTTPStatus.BAD_REQUEST
 
     # Create file with environment variables
-    env_filepath: Path = current_app.config["ENV_OVERRIDES_DIR"] / f"env-overrides-{stack_name}.env"
+    env_filepath = env_overrides_path(stack_name)
     current_app.config["ENV_OVERRIDES_DIR"].mkdir(parents=True, exist_ok=True)
     with open(env_filepath, "w") as envfile:
         if "env" in payload:
@@ -100,9 +105,10 @@ def start_stack(stack_name: str):
         else:
             envfile.write("")
 
-    # Call Makefile
-    output, returncode = run_cmd(["make", f"run-{stack_name}", "DETACHED=1", f"ENV_DIR=/tmp",
-                                  f"ENV_OVERRIDES_PATH={env_filepath.as_posix()}" if env_filepath.stat().st_size else None])
+    # Call Makefile. Always pass the overrides file (even if empty): it was
+    # just rewritten, so make regenerates the stack env file from it.
+    output, returncode = run_make(f"run-{stack_name}", "DETACHED=1",
+                                   f"ENV_OVERRIDES_PATH={env_filepath.as_posix()}")
     if returncode != 0:
         return output, HTTPStatus.INTERNAL_SERVER_ERROR
     else:
@@ -115,8 +121,11 @@ def stop_stack(stack_name: str):
     if not get_module(stack_name):
         return "Stack does not exist.", HTTPStatus.NOT_FOUND
 
-    # Call Makefile
-    output, returncode = run_cmd(["make", f"stop-{stack_name}"])
+    # Call Makefile. Pass the overrides of the last start, so a regenerated
+    # stack env file matches the one the stack was started with.
+    env_filepath = env_overrides_path(stack_name)
+    output, returncode = run_make(f"stop-{stack_name}",
+                                   f"ENV_OVERRIDES_PATH={env_filepath.as_posix()}" if env_filepath.is_file() else None)
     if returncode != 0:
         return output, HTTPStatus.INTERNAL_SERVER_ERROR
     else:
@@ -154,7 +163,7 @@ def get_module_env(module_name: str):
 
 @bp.get('/stack/<string:stack_name>/env_overrides')
 def get_stack_env_overrides(stack_name: str):
-    env_filepath: Path = current_app.config["ENV_OVERRIDES_DIR"] / f"env-overrides-{stack_name}.env"
+    env_filepath = env_overrides_path(stack_name)
 
     # Check whether stack environment file exists and check for path traversal
     if not env_filepath.parent == current_app.config["ENV_OVERRIDES_DIR"] or not env_filepath.is_file():

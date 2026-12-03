@@ -112,7 +112,8 @@ DEFAULT_MODULE_TARGET_FILES = $(foreach module,${DEFAULT_MODULES},modules/${modu
 MODULE_TARGET_FILES = ${DEFAULT_MODULE_TARGET_FILES} $(sort $(filter-out ${DEFAULT_MODULE_TARGET_FILES},$(wildcard modules/*/targets.mk)))
 include ${MODULE_TARGET_FILES} tests/targets.mk
 
-var/tmp/softue.env: ${UEDB_ENV}
+${ENV_DIR}/softue.env: ${UEDB_ENV}
+	mkdir -p $(dir $@)
 	source ${UEDB_ENV}; echo UE_SOFT_MSIN=$${UE_SOFT_MSIN} > $@
 	source ${UEDB_ENV}; echo UE_SOFT_KEY=$${UE_SOFT_KEY}  >> $@
 	source ${UEDB_ENV}; echo UE_SOFT_OPC=$${UE_SOFT_OPC}  >> $@
@@ -120,7 +121,7 @@ var/tmp/softue.env: ${UEDB_ENV}
 ${ENV_OVERRIDES_PATH}: ;
 ${ENV_DIR}/%.env:                                                             \
         ${ETC_DIR}/settings.env ${ETC_DIR}/networks.env ${ETC_DIR}/o5gc.env   \
-        var/tmp/softue.env ${LOCAL_ENV}                                       \
+        ${ENV_DIR}/softue.env ${LOCAL_ENV}                                    \
         $$(wildcard ${MODULES_DIR}/$$(firstword $$(subst /, ,$$*))/settings.env) \
         $$(wildcard ${MODULES_DIR}/$$(subst /,/stacks/,$$*)/settings.env)     \
         ${ENV_OVERRIDES_PATH}
