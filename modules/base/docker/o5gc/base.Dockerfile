@@ -37,6 +37,13 @@ RUN if [ ${USE_BUILD_CACHER} -ne 0 ]; then                                    \
     fi                                                                        \
     && git config --global user.name 'open5Gcube'                             \
     && git config --global user.email 'o5gc@open5gcube.de'
+# npm registry mirror (NPM_REGISTRY in etc/local.env), for npm, yarn and corepack
+ARG NPM_REGISTRY
+ENV COREPACK_NPM_REGISTRY=${NPM_REGISTRY}
+RUN if [ -n "${NPM_REGISTRY}" ]; then                                         \
+        echo "registry=${NPM_REGISTRY}" > ~/.npmrc                            \
+        && echo "npmRegistryServer: \"${NPM_REGISTRY}\"" > ~/.yarnrc.yml;     \
+    fi
 # At login
 # - run updatedb
 # - disable apt proxy

@@ -176,6 +176,16 @@ The following has to be configured on the hosts as well:
   possible, set ``UE_DNS_SERVER1``, ``UE_DNS_SERVER2`` and the ping target of the tests
   ``UE_PING_TARGET`` in ``etc/local.env`` to hosts reachable from the UEs.
 
+### Using an npm Registry Mirror
+If the public npm registry is reachable only through a mirror (like an Artifactory npm
+repository), set it in ``etc/local.env``:
+```shell
+NPM_REGISTRY=https://npm.example.com/api/npm/npm-virtual/
+```
+It is used by npm, yarn and corepack in all images built on the base image, and by the
+build-cacher. The setting is stored in the base image, so after changing it, rebuild the images
+with ``make build-cacher-restart docker-build-all``.
+
 ## Project Installation
 Extract / Checkout / Clone the project on the Controller server into an arbitrary directory,
 like ``/home/user/o5gc`` and change into it.

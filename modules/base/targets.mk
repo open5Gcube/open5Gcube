@@ -1,5 +1,6 @@
 BASE_O5GC_DIR = ${MODULES_DIR}/base/docker/o5gc
 USE_BUILD_CACHER ?= $(or $(call get_env,USE_BUILD_CACHER),1)
+NPM_REGISTRY ?= $(call get_env,NPM_REGISTRY)
 SYNC_CACHES = ccache sccache cargo-registry npm-cache go-cache-dl go-cache-build
 CACHES = apt-cacher-ng git downloads ${SYNC_CACHES}
 
@@ -9,6 +10,7 @@ docker-build-o5gc-build-cacher:
 	    --tag o5gc/build-cacher                                               \
 	    --label ${OCI_IMG_KEY}.created="$(shell date --rfc-3339=seconds)"     \
 	    --build-arg SYNC_CACHES="${SYNC_CACHES}"                              \
+	    --build-arg NPM_REGISTRY="${NPM_REGISTRY}"                            \
 	    ${DOCKER_PROXY_BUILD_ARGS}                                            \
 	  ./modules/base/docker/o5gc;                                             \
 	fi
@@ -28,12 +30,15 @@ build-cacher-clean:
 
 O5GC_BASE_IMAGES = jammy
 TIMEZONE = $(shell timedatectl show -p Timezone --value)
+# NPM_REGISTRY without a trailing slash: corepack appends /<package>
+O5GC_BASE_BUILD_ARGS = USE_BUILD_CACHER=${USE_BUILD_CACHER}                   \
+    NPM_REGISTRY=$(patsubst %/,%,${NPM_REGISTRY}) TZ=$(TIMEZONE)
 docker-build-o5gc-base:
 	$(call docker-build-remotely,${DOCKER_ALL_HOSTS},${O5GC_BASE_IMAGES})
 	$(call docker_image_ls,o5gc-base)
 docker-build-o5gc-base-%:
 	$(call parse-stem,$*)
-	$(call docker-build,base,o5gc,base,USE_BUILD_CACHER=${USE_BUILD_CACHER} BUILD_HOST=${$@_H} BASE_IMG=${$@_V} TZ=$(TIMEZONE),,${$@_V},${$@_H})
+	$(call docker-build,base,o5gc,base,${O5GC_BASE_BUILD_ARGS} BUILD_HOST=${$@_H} BASE_IMG=${$@_V},,${$@_V},${$@_H})
 
 docker-build-o5gc-zensical:
 	$(call docker-build,base,o5gc,zensical)

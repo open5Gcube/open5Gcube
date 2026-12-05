@@ -3,6 +3,10 @@ FROM node:16-bookworm-slim
 COPY apt-get.sh /usr/local/bin/
 RUN apt-get.sh install git ca-certificates apt-cacher-ng rsync
 
+# npm registry mirror (NPM_REGISTRY in etc/local.env)
+ARG NPM_REGISTRY
+RUN [ -z "${NPM_REGISTRY}" ] || echo "registry=${NPM_REGISTRY}" > /root/.npmrc
+
 # fork with fixes for building and running behind an HTTP proxy
 RUN git clone https://github.com/thdot/git-cache-http-server                  \
     && cd git-cache-http-server                                               \
