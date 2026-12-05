@@ -167,12 +167,13 @@ Set Container Versions Metadata
     END
 
 UE Should Reach The Internet
-    [Documentation]  Ping 8.8.8.8 from the UE through its tunnel interface.
+    [Documentation]  Ping UE_PING_TARGET (8.8.8.8 by default) from the UE through its tunnel interface.
     ...    ${ue} names the UE implementation (oai, ueransim, srsran, packetrusher) and
     ...    defaults to the suite's UE_TYPE; ${container} defaults to the suite's UE_CONTAINER.
     [Arguments]  ${ue}=${UE_TYPE}  ${container}=${UE_CONTAINER}
     ${iface} =  Get UE Tunnel Interface  ${ue}  ${container}
-    ${result} =  Run Process  docker  exec  ${container}  ping  -I  ${iface}  -c  1  8.8.8.8
+    ${target} =  Get Env  UE_PING_TARGET
+    ${result} =  Run Process  docker  exec  ${container}  ping  -I  ${iface}  -c  1  ${target}
     Should Be Empty  ${result.stderr}
     Should Be Equal  ${result.rc}  ${0}
     Log  ${result.stdout}

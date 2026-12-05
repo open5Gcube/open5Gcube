@@ -2,6 +2,13 @@ services:
   build-cacher:
     image: o5gc/build-cacher
     container_name: o5gc-build-cacher
+    environment:
+      - http_proxy
+      - https_proxy
+      - no_proxy
+      - HTTP_PROXY
+      - HTTPS_PROXY
+      - NO_PROXY
     volumes:
       - ${BASE_DIR}/var/cache:/var/cache
       - /etc/passwd:/etc/passwd:ro

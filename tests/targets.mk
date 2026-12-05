@@ -48,3 +48,14 @@ tests-lint: tests-install-venv
 
 tests-clean:
 	rm -rf tests/results
+
+# Simulated proxy-only network for testing the proxy support of the image
+# builds, see tests/proxy/proxy-sim.sh
+tests-proxy-sim-start:  ## Simulate a network with internet access via HTTP proxy only
+	tests/proxy/proxy-sim.sh up
+tests-proxy-sim-stop:
+	tests/proxy/proxy-sim.sh down
+tests-proxy-sim-status:
+	tests/proxy/proxy-sim.sh status
+tests-proxy-sim-log:
+	tests/proxy/proxy-sim.sh log

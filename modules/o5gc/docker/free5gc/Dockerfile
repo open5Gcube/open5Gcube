@@ -22,12 +22,14 @@ RUN git clone https://github.com/free5gc/gtp5g.git                            \
 
 WORKDIR /o5gc/free5gc
 
+# yarn 4, used for the webconsole, ignores the standard proxy variables
 ARG FREE5GC_VERSION=3.4.4
 RUN git clone --branch v${FREE5GC_VERSION} --depth 1 --recurse-submodules     \
         -j $(nproc) https://github.com/free5gc/free5gc.git .                  \
     && sync-cache.sh download free5gc go-cache-dl go-cache-build npm-cache    \
     && make -j $(nproc) nfs                                                   \
     && apt-get.sh install sudo                                                \
+    && export YARN_HTTP_PROXY=${http_proxy} YARN_HTTPS_PROXY=${https_proxy}   \
     && make -j $(nproc) webconsole                                            \
     && apt-get.sh purge sudo                                                  \
     && ln -t webconsole/ -s bin/webconsole                                    \

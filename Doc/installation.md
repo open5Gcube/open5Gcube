@@ -144,6 +144,38 @@ sudo systemctl reload ssh
 Without these settings, the builds on the RAN hosts cannot use the cacher. As an alternative,
 the cacher can be disabled entirely by setting ``USE_BUILD_CACHER=0`` in ``etc/local.env``.
 
+### Running behind an HTTP Proxy
+If the hosts reach the internet only through an HTTP proxy, export the usual proxy variables
+in the shell before building the images:
+```console
+export http_proxy=http://proxy.example.com:3128
+export https_proxy=http://proxy.example.com:3128
+export no_proxy=.example.com
+make build-cacher-start docker-build-all
+```
+The Makefile passes these variables (lowercase and uppercase, as far as set) to the image
+builds. The values are not stored in the images. The build-cacher keeps the proxy settings it
+was started with, so after changing them, restart it with ``make build-cacher-restart``. The
+stacks themselves run without proxy settings.
+
+The following has to be configured on the hosts as well:
+
+- The Docker daemon pulls the external images (``ubuntu``, ``node``, ``mysql``, ...) itself and
+  needs its own proxy configuration, on the Controller and on the RAN hosts. See
+  [Configure the daemon to use a proxy](https://docs.docker.com/engine/daemon/proxy/).
+- The proxy must be reachable from inside the containers. A proxy that listens only on
+  ``127.0.0.1`` of the host (like a local cntlm or px) does not work. Let it listen on the Docker
+  bridge address ``172.17.0.1`` instead, and use this address in ``http_proxy``.
+- The image builds on the RAN hosts use the proxy settings of the Controller host, so the
+  proxy must be reachable from the RAN hosts with the same address.
+- Do **not** set ``proxies`` in the Docker client configuration ``~/.docker/config.json``.
+  Docker passes these settings to every container it starts, which breaks the HTTP connections
+  between the network functions of the cores. The ``run-*`` targets print a warning if this is
+  set.
+- The UEs reach the internet directly through the UPF, not through the proxy. If this is not
+  possible, set ``UE_DNS_SERVER1``, ``UE_DNS_SERVER2`` and the ping target of the tests
+  ``UE_PING_TARGET`` in ``etc/local.env`` to hosts reachable from the UEs.
+
 ## Project Installation
 Extract / Checkout / Clone the project on the Controller server into an arbitrary directory,
 like ``/home/user/o5gc`` and change into it.

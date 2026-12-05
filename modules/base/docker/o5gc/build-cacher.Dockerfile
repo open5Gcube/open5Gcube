@@ -3,7 +3,8 @@ FROM node:16-bookworm-slim
 COPY apt-get.sh /usr/local/bin/
 RUN apt-get.sh install git ca-certificates apt-cacher-ng rsync
 
-RUN git clone https://github.com/jonasmalacofilho/git-cache-http-server       \
+# fork with fixes for building and running behind an HTTP proxy
+RUN git clone https://github.com/thdot/git-cache-http-server                  \
     && cd git-cache-http-server                                               \
     && npm install                                                            \
     && npm install --global
@@ -22,7 +23,9 @@ RUN for cache in ${SYNC_CACHES} downloads; do                                 \
           >> /etc/rsyncd.conf;                                                \
         done
 
-RUN chmod 666 /etc/default/apt-cacher-ng /etc/apt-cacher-ng/*                 \
+# zz_proxy.conf receives the upstream HTTP proxy at runtime, see entrypoint
+RUN touch /etc/apt-cacher-ng/zz_proxy.conf                                    \
+    && chmod 666 /etc/default/apt-cacher-ng /etc/apt-cacher-ng/*              \
     && sed -i 's|^\(RUNDIR=\).*|\1"/tmp/apt-cacher-ng"|'                      \
         /etc/init.d/apt-cacher-ng                                             \
     && /bin/echo -e                                                           \

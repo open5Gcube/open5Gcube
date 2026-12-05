@@ -11,7 +11,9 @@ class get_env:
         stack = suite_source.parent.parent.name
         module = suite_source.relative_to(base_dir).parts[1]
         env_file = env_dir / module / f'{stack}.env'
-        self.config = dotenv_values(env_file)
+        # the stack's settings override the defaults of the tests
+        self.config = {**dotenv_values(Path(__file__).parent / 'settings.env'),
+                       **dotenv_values(env_file)}
 
     def get_env(self, name):
         return self.config[name]

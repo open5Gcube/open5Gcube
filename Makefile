@@ -7,6 +7,10 @@ DOCKER_HOST_BRIDGE := $(shell docker network inspect bridge -f '{{range .IPAM.Co
 HOST_USER_GROUP_ID := $(shell echo $$(id -u):$$(id -g))
 
 export BASE_DIR DOCKER_HOST_BRIDGE OAI_TRACER_ENABLE HOST_USER_GROUP_ID DEFAULT_ROUTE_IFACE_IP
+
+# HTTP proxy, taken from the environment (see Doc/installation.md).
+PROXY_VARS = http_proxy https_proxy no_proxy HTTP_PROXY HTTPS_PROXY NO_PROXY
+DOCKER_PROXY_BUILD_ARGS = $(foreach v,${PROXY_VARS},$(if ${${v}},--build-arg ${v}))
 EXPORT_ENV = export BASE_DIR=${BASE_DIR} DOCKER_HOST_BRIDGE=${DOCKER_HOST_BRIDGE} HOST_USER_GROUP_ID=${HOST_USER_GROUP_ID}
 
 UEDB_ENV = ${ETC_DIR}/uedb.env
@@ -48,8 +52,7 @@ define docker-build
         --tag o5gc/${$@_TAG}                                                  \
 		$(if ${5},--target=${5})                                              \
         $(foreach arg,${4},--build-arg $(arg))                                \
-		$(if ${http_proxy},--build-arg http_proxy=${http_proxy},)             \
-		$(if ${https_proxy},--build-arg https_proxy=${https_proxy},)          \
+	    ${DOCKER_PROXY_BUILD_ARGS}                                            \
         --label ${OCI_IMG_KEY}.created="$(shell date --rfc-3339=seconds)"     \
         --add-host o5gc-build-cacher:${DOCKER_HOST_BRIDGE}                    \
         --file $(if ${3},$(subst docker-build-${2}-,,${3}).)Dockerfile        \
@@ -208,7 +211,8 @@ systemd-verfiy-unit:
 	systemd-analyze verify ./scripts/o5gc.service
 
 .system-install-docker-localhost:
-	sudo modules/base/docker/o5gc/install-docker.sh all
+	sudo $(foreach v,${PROXY_VARS},--preserve-env=${v})                       \
+	    modules/base/docker/o5gc/install-docker.sh all
 .system-install-docker-%:
 	scp modules/base/docker/o5gc/install-docker.sh $*:/tmp
 	ssh -t $* sudo /tmp/install-docker.sh all
@@ -252,7 +256,7 @@ LINT_IMAGES = ${SHELLCHECK_IMAGE} ${YAMLLINT_IMAGE} ${HADOLINT_IMAGE}         \
 lint-update-images:
 	$(foreach img,${LINT_IMAGES},docker pull ${img};)
 
-SHELLCHECK_FILES = $(filter-out ${SHELLCHECK_FILES_IGNORE}, $(shell find modules/ etc/ scripts/ -name '*.sh'))
+SHELLCHECK_FILES = $(filter-out ${SHELLCHECK_FILES_IGNORE}, $(shell find modules/ etc/ scripts/ tests/ -name '*.sh' -not -path 'tests/venv/*'))
 SHELLCHECK_FILES_IGNORE += $(foreach m,${GIT_SUBMODULES},${m}/%) %-healthcheck.sh %/wait-for-it.sh
 SHELLCHECK_IGNORE = SC1091 SC2016 SC2046 SC3037 SC2086 SC2059 SC2155 SC2153   \
                     SC2291 SC3040 SC1090 SC2317 SC2329

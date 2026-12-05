@@ -8,9 +8,16 @@ term_handler()
     exit 0
 }
 
-set -ex
+set -e
 
 trap 'term_handler' SIGTERM
+
+# upstream HTTP proxy for apt-cacher-ng (git-cache-http-server reads the
+# environment); written before set -x to keep proxy credentials out of the log
+proxy=${http_proxy:-${HTTP_PROXY:-${https_proxy:-${HTTPS_PROXY}}}}
+echo ${proxy:+"Proxy: ${proxy}"} > /etc/apt-cacher-ng/zz_proxy.conf
+
+set -x
 
 # run apt-cacher-ng as effective user
 cat << EOT >> /etc/default/apt-cacher-ng

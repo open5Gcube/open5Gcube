@@ -9,6 +9,7 @@ docker-build-o5gc-build-cacher:
 	    --tag o5gc/build-cacher                                               \
 	    --label ${OCI_IMG_KEY}.created="$(shell date --rfc-3339=seconds)"     \
 	    --build-arg SYNC_CACHES="${SYNC_CACHES}"                              \
+	    ${DOCKER_PROXY_BUILD_ARGS}                                            \
 	  ./modules/base/docker/o5gc;                                             \
 	fi
 build-cacher-start: docker-build-o5gc-build-cacher

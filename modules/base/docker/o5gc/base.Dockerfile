@@ -11,7 +11,6 @@ COPY dpkg-excludes.cfg /etc/dpkg/dpkg.cfg.d/excludes
 COPY apt-get.sh /usr/local/bin
 RUN sed -i 's|http://archive.ubuntu.com|http://de.archive.ubuntu.com|g'       \
         /etc/apt/sources.list                                                 \
-    && apt-get update                                                         \
     && echo 'Acquire::http { Proxy "http://o5gc-build-cacher:40861"; };'      \
         > /etc/apt/apt.conf.d/01proxy                                         \
     && ([ ${USE_BUILD_CACHER} -ne 0 ] || :> /etc/apt/apt.conf.d/01proxy)      \
@@ -29,9 +28,13 @@ RUN ln -snf /usr/share/zoneinfo/${TZ} /etc/localtime                          \
 # setup ccache
 RUN /usr/sbin/update-ccache-symlinks
 ENV PATH="/usr/lib/ccache:${PATH}"
-# setup git
-RUN ([ ${USE_BUILD_CACHER} -eq 0 ] ||                                         \
-        git config --global url."http://o5gc-build-cacher:40862/".insteadOf https://) \
+# setup git: fetch via the build-cacher, if enabled
+RUN if [ ${USE_BUILD_CACHER} -ne 0 ]; then                                    \
+        git config --global url."http://o5gc-build-cacher:40862/".insteadOf   \
+            https://                                                          \
+        && git config --global                                                \
+            http."http://o5gc-build-cacher:40862/".proxy "";                  \
+    fi                                                                        \
     && git config --global user.name 'open5Gcube'                             \
     && git config --global user.email 'o5gc@open5gcube.de'
 # At login
